@@ -1,6 +1,7 @@
 # Local runtime data
 /backups/
 /profiles/
+/sessions/
 
 # OS/editor noise
 .DS_Store

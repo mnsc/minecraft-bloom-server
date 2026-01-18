@@ -22,13 +22,14 @@ Do not commit or copy out of this repo:
 ## Key paths (local)
 - Profiles: `~/minecraft-bloom-server/profiles/<profile>/`
 - Backups: `~/minecraft-bloom-server/backups/`
+- Sessions: `~/minecraft-bloom-server/sessions/<id>.session` (local-only)
 
 ## Key scripts
-- `setup_host.sh`: Uploads and runs the VM bootstrap.
+- `start_session.sh`: Uploads and runs the VM bootstrap, creates a session file.
 - `setup_paper.sh`: Installs Paper and systemd service on the VM.
-- `mc_sync_up.sh <profile>`: Push profile and start server.
-- `mc_sync_config_restart.sh <profile>`: Update config/plugins only.
-- `mc_sync_down_and_backup.sh <profile>`: Pull data and create backup.
+- `mc_sync_up.sh --session-id <id>`: Push profile and start server.
+- `mc_sync_config_restart.sh --session-id <id>`: Update config/plugins only.
+- `mc_sync_down_and_backup.sh --session-id <id>`: Pull data and create backup.
 
 ## Codex map
 - `codex/01_ARCHITECTURE.md`: invariants, data flow, remote layout.

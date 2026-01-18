@@ -35,3 +35,9 @@ operational assumptions.
 - Status: accepted
 - Rationale: Keeps guidance actionable for humans and agents; reduces confusion.
 - Consequences: Codex docs are task-oriented and include safety guidance.
+
+## 2026-01-18
+- Decision: Introduce local-only session files to bind a profile to a specific VM (1-to-1).
+- Status: accepted
+- Rationale: Enables parallel servers without env collisions; makes targeting explicit.
+- Consequences: `sessions/` is gitignored; sync scripts require `--session-id`.

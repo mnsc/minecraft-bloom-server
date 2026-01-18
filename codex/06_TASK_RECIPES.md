@@ -4,18 +4,15 @@ Short, repeatable flows for common tasks. Keep this file current as scripts
 change.
 
 ## New VM + start a profile
-1. `./setup_host.sh <vm-ip> ubuntu`
-2. `source ~/.mc_remote_env`
-3. `./mc_sync_up.sh <profile>`
+1. `./start_session.sh --id <session_id> --ip <vm-ip> --profile <profile>`
+2. `./mc_sync_up.sh --session-id <session_id>`
 
 ## Config/plugin-only update
-1. `source ~/.mc_remote_env`
-2. `./mc_sync_config_restart.sh <profile>`
+1. `./mc_sync_config_restart.sh --session-id <session_id>`
 
 ## End session + backup
-1. `source ~/.mc_remote_env`
-2. `./mc_sync_down_and_backup.sh <profile>`
-3. Destroy VM
+1. `./mc_sync_down_and_backup.sh --session-id <session_id>`
+2. Destroy VM
 
 ## Troubleshoot permissions
 If Paper cannot write ops/whitelist:

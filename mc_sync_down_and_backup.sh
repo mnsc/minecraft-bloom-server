@@ -1,45 +1,46 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROFILE="${1:-}"
-if [[ -z "$PROFILE" ]]; then
-  echo "Usage: $0 <profile_name>   (e.g. world_1, world_2, creative)"
+usage() {
+  echo "Usage: $0 --session-id <id>"
+}
+
+SESSION_ID=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --session-id|-s)
+      SESSION_ID="${2:-}"
+      shift 2
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "Unknown argument: $1" >&2
+      usage
+      exit 1
+      ;;
+  esac
+done
+
+if [[ -z "$SESSION_ID" ]]; then
+  usage
   exit 1
 fi
 
-MCSRV_REMOTE_HOST="${MCSRV_REMOTE_HOST:-your.server.example.com}"
-MCSRV_REMOTE_USER="${MCSRV_REMOTE_USER:-ubuntu}"
-MCSRV_SSH_PORT="${MCSRV_SSH_PORT:-22}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck disable=SC1091
+source "${SCRIPT_DIR}/lib.sh"
 
-MCSRV_REMOTE_SERVER_DIR="${MCSRV_REMOTE_SERVER_DIR:-/opt/minecraft/server}"
-MCSRV_REMOTE_WORLD_DIR="${MCSRV_REMOTE_WORLD_DIR:-/srv/minecraft/worlds}"
-MCSRV_SERVICE_NAME="${MCSRV_SERVICE_NAME:-minecraft.service}"
+load_session "$SESSION_ID"
+build_ssh_opts
 
-LOCAL_PROFILES_DIR="${LOCAL_PROFILES_DIR:-$HOME/minecraft-bloom-server/profiles}"
-LOCAL_PROFILE_DIR="${LOCAL_PROFILES_DIR}/${PROFILE}"
-LOCAL_BACKUP_DIR="${LOCAL_BACKUP_DIR:-$HOME/minecraft-bloom-server/backups}"
-
-SSH_OPTS=(-p "$MCSRV_SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=accept-new)
-RSYNC_SSH="ssh ${SSH_OPTS[*]}"
-
-CONFIG_FILES=(
-  "server.properties"
-  "paper-global.yml"
-  "paper-world-defaults.yml"
-  "spigot.yml"
-  "bukkit.yml"
-  "permissions.yml"
-  "ops.json"
-  "whitelist.json"
-  "banned-ips.json"
-  "banned-players.json"
-  "usercache.json"
-)
-
-need_cmd() { command -v "$1" >/dev/null 2>&1; }
 need_cmd rsync
 need_cmd ssh
 need_cmd tar
+
+LOCAL_PROFILE_DIR="${LOCAL_PROFILES_DIR}/${PROFILE}"
 
 mkdir -p "$LOCAL_PROFILE_DIR" "$LOCAL_BACKUP_DIR"
 mkdir -p "$LOCAL_PROFILE_DIR/world" "$LOCAL_PROFILE_DIR/world_nether" "$LOCAL_PROFILE_DIR/world_the_end" "$LOCAL_PROFILE_DIR/plugins"

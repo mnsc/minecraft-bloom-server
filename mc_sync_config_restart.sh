@@ -1,32 +1,49 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROFILE="${1:-}"
-[[ -z "$PROFILE" ]] && { echo "Usage: $0 <profile>"; exit 1; }
+usage() {
+  echo "Usage: $0 --session-id <id>"
+}
 
-MCSRV_REMOTE_SERVER_DIR="${MCSRV_REMOTE_SERVER_DIR:-/opt/minecraft/server}"
-MCSRV_SERVICE_NAME="${MCSRV_SERVICE_NAME:-minecraft.service}"
-LOCAL_PROFILES_DIR="${LOCAL_PROFILES_DIR:-$HOME/minecraft-bloom-server/profiles}"
+SESSION_ID=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --session-id|-s)
+      SESSION_ID="${2:-}"
+      shift 2
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "Unknown argument: $1" >&2
+      usage
+      exit 1
+      ;;
+  esac
+done
+
+if [[ -z "$SESSION_ID" ]]; then
+  usage
+  exit 1
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck disable=SC1091
+source "${SCRIPT_DIR}/lib.sh"
+
+load_session "$SESSION_ID"
+build_ssh_opts
 
 LOCAL_PROFILE_DIR="$LOCAL_PROFILES_DIR/$PROFILE"
 
-MCSRV_SSH_PORT="${MCSRV_SSH_PORT:-22}"
-SSH_OPTS=(-p "$MCSRV_SSH_PORT" -o BatchMode=yes)
-RSYNC_SSH="ssh ${SSH_OPTS[*]}"
+need_cmd rsync
+need_cmd ssh
 
-CONFIG_FILES=(
-  server.properties
-  paper-global.yml
-  paper-world-defaults.yml
-  spigot.yml
-  bukkit.yml
-  permissions.yml
-  ops.json
-  whitelist.json
-  banned-ips.json
-  banned-players.json
-  usercache.json
-)
+if [[ ! -d "$LOCAL_PROFILE_DIR" ]]; then
+  die "Profile not found: $LOCAL_PROFILE_DIR"
+fi
 
 echo "==> Updating config/plugins for profile: $PROFILE"
 

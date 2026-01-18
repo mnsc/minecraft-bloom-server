@@ -11,18 +11,16 @@
 
 ### Morning: new VM
 On local:
-1. Bootstrap VM:
-   - `./setup_host.sh <vm-ip> ubuntu`
-2. Load env:
-   - `source ~/.mc_remote_env`
-3. Start server with profile:
-   - `./mc_sync_up.sh creative`
+1. Bootstrap VM + create session:
+   - `./start_session.sh --id creative-01 --ip <vm-ip> --profile creative`
+2. Start server with profile:
+   - `./mc_sync_up.sh --session-id creative-01`
 
 ### Mid-session: change config/plugins without touching world
-- `./mc_sync_config_restart.sh creative`
+- `./mc_sync_config_restart.sh --session-id creative-01`
 
 ### Evening: end session + backup
-- `./mc_sync_down_and_backup.sh creative`
+- `./mc_sync_down_and_backup.sh --session-id creative-01`
 Then destroy VM.
 
 ## Logs and status

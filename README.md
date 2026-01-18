@@ -10,16 +10,15 @@ data and configs under `~/minecraft-bloom-server` on your local machine.
 - Operational notes under `codex/`.
 
 ## Quick start
-1. Bootstrap a fresh VM:
-   - `./setup_host.sh <vm-ip> ubuntu`
-2. Load connection vars:
-   - `source ~/.mc_remote_env`
-3. Start a profile:
-   - `./mc_sync_up.sh <profile>`
+1. Bootstrap a fresh VM + session:
+   - `./start_session.sh --id <session_id> --ip <vm-ip> --profile <profile>`
+2. Start a profile:
+   - `./mc_sync_up.sh --session-id <session_id>`
 
 ## Key paths
 - Profiles: `~/minecraft-bloom-server/profiles/<profile>/`
 - Backups: `~/minecraft-bloom-server/backups/`
+- Sessions: `~/minecraft-bloom-server/sessions/<id>.session` (local-only)
 
 ## License
 MIT. See `LICENSE`.

@@ -13,11 +13,11 @@ This project consists of a small set of bash scripts with strict responsibilitie
 - IMPORTANT: does NOT create `server.properties` or other configs (those are managed by local profile sync)
 
 ## Local (runs on your Pop!_OS machine)
-### setup_host.sh
+### start_session.sh
 - Uploads `setup_paper.sh` to VM and executes it
-- Writes `~/.mc_remote_env` containing exports (REMOTE_HOST, REMOTE_USER, SSH_PORT, remote paths)
+- Writes a local `sessions/<id>.session` with remote connection info and profile mapping
 
-### mc_sync_up.sh <profile>
+### mc_sync_up.sh --session-id <id>
 - Stops minecraft service (if running)
 - Rsyncs:
   - worlds -> `/srv/minecraft/worlds/{world,world_nether,world_the_end}`
@@ -27,13 +27,13 @@ This project consists of a small set of bash scripts with strict responsibilitie
 - Fixes ownership so user `minecraft` owns server dir and world dir
 - Starts minecraft service
 
-### mc_sync_down_and_backup.sh <profile>
+### mc_sync_down_and_backup.sh --session-id <id>
 - Stops minecraft service
 - Rsyncs worlds/plugins/configs from remote back into the local profile
 - Creates a timestamped tar.gz backup in `~/minecraft-bloom-server/backups`
 - Leaves service stopped (VM can be destroyed)
 
-### mc_sync_config_restart.sh <profile>
+### mc_sync_config_restart.sh --session-id <id>
 - Stops minecraft service
 - Rsyncs only config + plugins (does NOT touch worlds)
 - Fixes ownership of server dir
