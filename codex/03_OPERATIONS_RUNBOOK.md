@@ -23,6 +23,9 @@ On local:
 - `./mc_sync_down_and_backup.sh --session-id creative-01`
 Then destroy VM.
 
+### Cleanup: remove session file after VM is gone
+- `./cleanup_session.sh --session-id creative-01`
+
 ## Logs and status
 On VM:
 - `journalctl -u minecraft.service -f`

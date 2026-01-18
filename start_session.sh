@@ -96,6 +96,15 @@ if [[ -f "$SESSION_FILE" && "$FORCE" != "true" ]]; then
   die "Session already exists: $SESSION_FILE (use --force to overwrite)"
 fi
 
+for f in "$SESSIONS_DIR"/*.session; do
+  [[ -e "$f" ]] || break
+  existing_profile="$(session_get_field "$f" "PROFILE")"
+  if [[ "$existing_profile" == "$PROFILE" ]]; then
+    existing_id="$(session_get_field "$f" "SESSION_ID")"
+    die "Profile already in session: ${existing_id:-unknown} ($f). Clean it up first."
+  fi
+done
+
 SSH_OPTS=(-p "$MCSRV_SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=accept-new)
 
 log "Uploading setup_paper.sh to remote..."

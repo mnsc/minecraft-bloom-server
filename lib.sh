@@ -26,6 +26,12 @@ session_file_for_id() {
   echo "$SESSIONS_DIR/${id}.session"
 }
 
+session_get_field() {
+  local file="$1"
+  local field="$2"
+  awk -F= -v k="$field" '$1==k {sub($1"=",""); print; exit}' "$file"
+}
+
 load_session() {
   local id="$1"
   local session_file

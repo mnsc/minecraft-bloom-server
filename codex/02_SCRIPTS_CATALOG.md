@@ -16,6 +16,7 @@ This project consists of a small set of bash scripts with strict responsibilitie
 ### start_session.sh
 - Uploads `setup_paper.sh` to VM and executes it
 - Writes a local `sessions/<id>.session` with remote connection info and profile mapping
+- Refuses to start if the profile is already in another session
 
 ### mc_sync_up.sh --session-id <id>
 - Stops minecraft service (if running)
@@ -38,6 +39,10 @@ This project consists of a small set of bash scripts with strict responsibilitie
 - Rsyncs only config + plugins (does NOT touch worlds)
 - Fixes ownership of server dir
 - Starts minecraft service
+
+### cleanup_session.sh --session-id <id>
+- Verifies the host is unreachable
+- Removes the local session file
 
 ### mc_profiles_list.sh
 - Lists local profiles with last modified time, size, server.properties present, and plugin jar count

@@ -14,6 +14,8 @@ data and configs under `~/minecraft-bloom-server` on your local machine.
    - `./start_session.sh --id <session_id> --ip <vm-ip> --profile <profile>`
 2. Start a profile:
    - `./mc_sync_up.sh --session-id <session_id>`
+3. Clean up when the VM is gone:
+   - `./cleanup_session.sh --session-id <session_id>`
 
 ## Key paths
 - Profiles: `~/minecraft-bloom-server/profiles/<profile>/`

@@ -14,6 +14,9 @@ change.
 1. `./mc_sync_down_and_backup.sh --session-id <session_id>`
 2. Destroy VM
 
+## Cleanup session file
+1. `./cleanup_session.sh --session-id <session_id>`
+
 ## Troubleshoot permissions
 If Paper cannot write ops/whitelist:
 - `sudo chown -R minecraft:minecraft /opt/minecraft/server`
