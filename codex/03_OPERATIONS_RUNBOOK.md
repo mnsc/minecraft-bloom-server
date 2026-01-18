@@ -41,3 +41,8 @@ Fix on VM:
 Then restart service.
 
 Prevent: ensure scripts chown server dir after sync.
+
+## Git hygiene
+- Keep secrets and personal data out of git (profiles, backups, world data, and any private keys or IPs).
+- Review `git status` before commits; only commit scripts, templates, and docs.
+- If you must track a local-only change, use `git update-index --assume-unchanged` or keep it untracked.
