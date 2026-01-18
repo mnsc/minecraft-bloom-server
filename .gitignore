@@ -1,0 +1,7 @@
+# Local runtime data
+/backups/
+/profiles/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
