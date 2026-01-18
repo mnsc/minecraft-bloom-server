@@ -18,3 +18,20 @@
 ## Why no server.properties on VM setup?
 - profiles are authoritative
 - avoids drift between VM and local config
+# Decision Log
+
+Use this log to capture decisions that change repo structure, data flow, or
+operational assumptions.
+
+## Template
+- Date: YYYY-MM-DD
+- Decision:
+- Status: accepted | superseded | deprecated
+- Rationale:
+- Consequences:
+
+## 2026-01-18
+- Decision: Treat `codex/` as the agent instruction hub, not an ops-only folder.
+- Status: accepted
+- Rationale: Keeps guidance actionable for humans and agents; reduces confusion.
+- Consequences: Codex docs are task-oriented and include safety guidance.

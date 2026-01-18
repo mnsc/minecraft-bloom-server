@@ -1,14 +1,23 @@
-# Project Overview
+# Agent Entry
 
-This repo contains the scripts and reference configs for running a disposable Paper
-Minecraft server on a remote VM, while keeping all world data and config profiles
-authoritative on your local machine at `~/minecraft-bloom-server`.
+This repo contains scripts and reference configs for running a disposable Paper
+Minecraft server on a remote VM, while keeping all state under
+`~/minecraft-bloom-server` on the local machine.
 
-## What it does
-- Bootstraps a fresh VM with Paper + systemd.
-- Syncs a local profile up to the VM to start a session.
-- Syncs the VM back down and creates a local backup at end of session.
-- Supports a config-only sync + restart without touching world data.
+## Quick intent
+- Push a local profile to a fresh VM, run a session, then pull everything back.
+- Avoid persistent remote state; treat the VM as disposable.
+
+## High-signal constraints
+- Local profiles are authoritative; remote state is temporary.
+- One active profile at a time.
+- Worlds live separately from config/plugins on the VM.
+
+## Sensitive data
+Do not commit or copy out of this repo:
+- `profiles/` (worlds, player data, plugins, ops, whitelist, bans).
+- `backups/` (tar archives of worlds/configs).
+- Any private keys, IPs, or tokens.
 
 ## Key paths (local)
 - Profiles: `~/minecraft-bloom-server/profiles/<profile>/`
@@ -21,7 +30,10 @@ authoritative on your local machine at `~/minecraft-bloom-server`.
 - `mc_sync_config_restart.sh <profile>`: Update config/plugins only.
 - `mc_sync_down_and_backup.sh <profile>`: Pull data and create backup.
 
-## Core assumptions
-- The VM is disposable; local profiles are the source of truth.
-- One active profile at a time.
-- Worlds are stored separately from config/plugins on the VM.
+## Codex map
+- `codex/01_ARCHITECTURE.md`: invariants, data flow, remote layout.
+- `codex/02_SCRIPTS_CATALOG.md`: script responsibilities.
+- `codex/03_OPERATIONS_RUNBOOK.md`: workflows and ops notes.
+- `codex/04_DECISION_LOG.md`: architectural decisions.
+- `codex/05_ENVIRONMENT.md`: environment assumptions.
+- `codex/06_TASK_RECIPES.md`: short, repeatable task recipes.
