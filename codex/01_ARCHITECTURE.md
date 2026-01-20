@@ -34,7 +34,7 @@ Example:
 
 ## Data flow
 - Morning:
-  - `start_session.sh` copies `setup_paper.sh` to VM and creates a session file
+  - `start_session.sh` copies `server_scripts/` to the VM and creates a session file
   - `mc_sync_up.sh --session-id <id>` pushes profile and starts service
 - Evening:
   - `mc_sync_down_and_backup.sh --session-id <id>` stops, pulls, and archives

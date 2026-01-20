@@ -84,7 +84,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck disable=SC1091
 source "${SCRIPT_DIR}/lib.sh"
 
-SETUP_PAPER="${SCRIPT_DIR}/setup_paper.sh"
+SERVER_SCRIPTS_DIR="${SCRIPT_DIR}/server_scripts"
+SETUP_PAPER="${SERVER_SCRIPTS_DIR}/setup_paper.sh"
 [[ -f "$SETUP_PAPER" ]] || die "Cannot find setup_paper.sh at $SETUP_PAPER"
 
 need_cmd ssh
@@ -107,14 +108,18 @@ done
 
 SSH_OPTS=(-p "$MCSRV_SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=accept-new)
 
-log "Uploading setup_paper.sh to remote..."
-scp -P "$MCSRV_SSH_PORT" "$SETUP_PAPER" "${MCSRV_REMOTE_USER}@${HOST}:/tmp/setup_paper.sh"
+REMOTE_SERVER_SCRIPTS_DIR="/opt/minecraft/scripts"
+
+log "Uploading server_scripts to remote..."
+scp -P "$MCSRV_SSH_PORT" -r "$SERVER_SCRIPTS_DIR" "${MCSRV_REMOTE_USER}@${HOST}:/tmp/server_scripts"
+ssh "${SSH_OPTS[@]}" "${MCSRV_REMOTE_USER}@${HOST}" \
+  "sudo mkdir -p \"$REMOTE_SERVER_SCRIPTS_DIR\" && \
+   sudo rm -rf \"$REMOTE_SERVER_SCRIPTS_DIR\" && \
+   sudo mv /tmp/server_scripts \"$REMOTE_SERVER_SCRIPTS_DIR\""
 
 log "Running setup_paper.sh on remote (sudo)..."
-ssh "${SSH_OPTS[@]}" "${MCSRV_REMOTE_USER}@${HOST}" "sudo bash /tmp/setup_paper.sh"
-
-log "Cleaning up remote installer..."
-ssh "${SSH_OPTS[@]}" "${MCSRV_REMOTE_USER}@${HOST}" "rm -f /tmp/setup_paper.sh"
+ssh "${SSH_OPTS[@]}" "${MCSRV_REMOTE_USER}@${HOST}" \
+  "sudo bash \"$REMOTE_SERVER_SCRIPTS_DIR/setup_paper.sh\""
 
 cat > "$SESSION_FILE" <<EOF
 SESSION_ID=${SESSION_ID}

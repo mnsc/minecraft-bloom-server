@@ -3,7 +3,7 @@
 This project consists of a small set of bash scripts with strict responsibilities.
 
 ## Remote (runs on VM)
-### setup_paper.sh
+### server_scripts/setup_paper.sh
 - Installs dependencies (Java 21, curl, jq, etc.)
 - Downloads Paper via PaperMC "fill" v3
 - Writes `eula=true`
@@ -14,7 +14,7 @@ This project consists of a small set of bash scripts with strict responsibilitie
 
 ## Local (runs on your Pop!_OS machine)
 ### start_session.sh
-- Uploads `setup_paper.sh` to VM and executes it
+- Uploads `server_scripts/` to the VM and executes `setup_paper.sh`
 - Writes a local `sessions/<id>.session` with remote connection info and profile mapping
 - Refuses to start if the profile is already in another session
 
