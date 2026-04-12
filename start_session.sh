@@ -6,11 +6,12 @@ usage() {
 Usage: $0 --id <session_id> --ip <host_or_ip> --profile <profile_name> [options]
 
 Options:
+  --game <game>           Game to run (default: minecraft)
   --user <user>           Remote SSH user (default: ubuntu)
   --port <port>           SSH port (default: 22)
-  --server-dir <path>     Remote server dir (default: /opt/minecraft/server)
-  --world-dir <path>      Remote world dir (default: /srv/minecraft/worlds)
-  --service-name <name>   systemd service name (default: minecraft.service)
+  --server-dir <path>     Remote server dir (game default if omitted)
+  --world-dir <path>      Remote world dir (game default if omitted)
+  --service-name <name>   systemd service name (game default if omitted)
   --force                 Overwrite existing session file
   -h, --help              Show this help
 EOF
@@ -19,11 +20,12 @@ EOF
 SESSION_ID=""
 HOST=""
 PROFILE=""
+GAME="minecraft"
 MCSRV_REMOTE_USER="ubuntu"
 MCSRV_SSH_PORT="22"
-MCSRV_REMOTE_SERVER_DIR="/opt/minecraft/server"
-MCSRV_REMOTE_WORLD_DIR="/srv/minecraft/worlds"
-MCSRV_SERVICE_NAME="minecraft.service"
+MCSRV_REMOTE_SERVER_DIR=""
+MCSRV_REMOTE_WORLD_DIR=""
+MCSRV_SERVICE_NAME=""
 FORCE="false"
 
 while [[ $# -gt 0 ]]; do
@@ -38,6 +40,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --profile)
       PROFILE="${2:-}"
+      shift 2
+      ;;
+    --game)
+      GAME="${2:-}"
       shift 2
       ;;
     --user)
@@ -84,9 +90,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck disable=SC1091
 source "${SCRIPT_DIR}/lib.sh"
 
-SERVER_SCRIPTS_DIR="${SCRIPT_DIR}/server_scripts"
-SETUP_PAPER="${SERVER_SCRIPTS_DIR}/setup_paper.sh"
-[[ -f "$SETUP_PAPER" ]] || die "Cannot find setup_paper.sh at $SETUP_PAPER"
+GAME_DIR="${SCRIPT_DIR}/games/${GAME}"
+SETUP_SERVER="${GAME_DIR}/setup_server.sh"
+[[ -d "$GAME_DIR" ]]   || die "Unknown game '${GAME}': no directory at ${GAME_DIR}"
+[[ -f "$SETUP_SERVER" ]] || die "Cannot find setup_server.sh at ${SETUP_SERVER}"
 
 need_cmd ssh
 need_cmd scp
@@ -108,28 +115,29 @@ done
 
 SSH_OPTS=(-p "$MCSRV_SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=accept-new)
 
-REMOTE_SERVER_SCRIPTS_DIR="/opt/minecraft/scripts"
+REMOTE_GAME_SCRIPTS_DIR="/opt/bgc/games/${GAME}"
 
-log "Uploading server_scripts to remote..."
-scp -P "$MCSRV_SSH_PORT" -r "$SERVER_SCRIPTS_DIR" "${MCSRV_REMOTE_USER}@${HOST}:/tmp/server_scripts"
+log "Uploading game scripts to remote..."
+scp -P "$MCSRV_SSH_PORT" -r "$GAME_DIR" "${MCSRV_REMOTE_USER}@${HOST}:/tmp/bgc_game"
 ssh "${SSH_OPTS[@]}" "${MCSRV_REMOTE_USER}@${HOST}" \
-  "sudo mkdir -p \"$REMOTE_SERVER_SCRIPTS_DIR\" && \
-   sudo rm -rf \"$REMOTE_SERVER_SCRIPTS_DIR\" && \
-   sudo mv /tmp/server_scripts \"$REMOTE_SERVER_SCRIPTS_DIR\""
+  "sudo mkdir -p \"$(dirname "$REMOTE_GAME_SCRIPTS_DIR")\" && \
+   sudo rm -rf \"$REMOTE_GAME_SCRIPTS_DIR\" && \
+   sudo mv /tmp/bgc_game \"$REMOTE_GAME_SCRIPTS_DIR\""
 
-log "Running setup_paper.sh on remote (sudo)..."
+log "Running setup_server.sh on remote (sudo)..."
 ssh "${SSH_OPTS[@]}" "${MCSRV_REMOTE_USER}@${HOST}" \
-  "sudo bash \"$REMOTE_SERVER_SCRIPTS_DIR/setup_paper.sh\""
+  "sudo bash \"$REMOTE_GAME_SCRIPTS_DIR/setup_server.sh\""
 
 cat > "$SESSION_FILE" <<EOF
 SESSION_ID=${SESSION_ID}
+GAME=${GAME}
 PROFILE=${PROFILE}
 MCSRV_REMOTE_HOST=${HOST}
 MCSRV_REMOTE_USER=${MCSRV_REMOTE_USER}
 MCSRV_SSH_PORT=${MCSRV_SSH_PORT}
-MCSRV_REMOTE_SERVER_DIR=${MCSRV_REMOTE_SERVER_DIR}
-MCSRV_REMOTE_WORLD_DIR=${MCSRV_REMOTE_WORLD_DIR}
-MCSRV_SERVICE_NAME=${MCSRV_SERVICE_NAME}
+$([ -n "$MCSRV_REMOTE_SERVER_DIR" ] && echo "MCSRV_REMOTE_SERVER_DIR=${MCSRV_REMOTE_SERVER_DIR}")
+$([ -n "$MCSRV_REMOTE_WORLD_DIR"  ] && echo "MCSRV_REMOTE_WORLD_DIR=${MCSRV_REMOTE_WORLD_DIR}")
+$([ -n "$MCSRV_SERVICE_NAME"      ] && echo "MCSRV_SERVICE_NAME=${MCSRV_SERVICE_NAME}")
 EOF
 
 chmod 600 "$SESSION_FILE"
@@ -137,4 +145,4 @@ chmod 600 "$SESSION_FILE"
 echo
 echo "✅ Session created: $SESSION_FILE"
 echo "Next steps:"
-echo "  ./mc_sync_up.sh --session-id ${SESSION_ID}"
+echo "  ./bgc_sync_up.sh --session-id ${SESSION_ID}"
