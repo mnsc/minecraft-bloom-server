@@ -7,17 +7,27 @@ USER="satisfactory"
 GROUP="satisfactory"
 STEAM_APP_ID="1690800"
 
-echo "==> Installing packages..."
-apt-get update -y
-apt-get install -y curl lib32gcc-s1 steamcmd
-
 echo "==> Creating user (if needed)..."
 if ! id -u "$USER" >/dev/null 2>&1; then
-  useradd --system --create-home --shell /bin/bash "$USER"
+  useradd --create-home --shell /bin/bash "$USER"
 fi
 
+STEAMCMD_DIR="/home/${USER}/.steamcmd"
+
+echo "==> Installing packages..."
+apt-get update -y
+apt-get install -y curl lib32gcc-s1 tar
+
+echo "==> Installing SteamCMD from Valve (no package manager required)..."
+mkdir -p "$STEAMCMD_DIR"
+curl -fsSL "https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz" \
+  | tar -xz -C "$STEAMCMD_DIR"
+chown -R "${USER}:${GROUP}" "$STEAMCMD_DIR"
+
+STEAMCMD="${STEAMCMD_DIR}/steamcmd.sh"
+
 echo "==> Downloading Satisfactory Dedicated Server via SteamCMD..."
-sudo -u "$USER" steamcmd \
+sudo -u "$USER" "$STEAMCMD" \
   +login anonymous \
   +force_install_dir "$INSTALL_DIR" \
   +app_update "$STEAM_APP_ID" validate \
