@@ -1,48 +1,89 @@
 # Scripts Catalog
 
-This project consists of a small set of bash scripts with strict responsibilities.
+This project uses a two-layer structure: game-agnostic top-level dispatchers
+plus game-specific implementations under `games/<game>/`.
 
-## Remote (runs on VM)
-### server_scripts/setup_paper.sh
-- Installs dependencies (Java 21, curl, jq, etc.)
-- Downloads Paper via PaperMC "fill" v3
-- Writes `eula=true`
-- Creates `/opt/minecraft/server` and `/srv/minecraft/worlds`
-- Symlinks `world`, `world_nether`, `world_the_end` from server dir to world dir
-- Creates systemd unit `minecraft.service`
-- IMPORTANT: does NOT create `server.properties` or other configs (those are managed by local profile sync)
+---
 
-## Local (runs on your Pop!_OS machine)
+## Providers (run locally to provision or verify a host)
+
+### providers/upcloud/create.sh
+- Provisions a new UpCloud VM via `upctl`
+- Waits for the server to start, then prints UUID and public IPv4
+- Prints a `start_session.sh` next-steps hint
+
+### providers/local/create.sh
+- Validates SSH connectivity to an existing LAN host (no VM created)
+- Takes `--hostname`, `--ip`, optional `--user`, `--port`, `--ssh-key`, `--game`
+- Prints a `start_session.sh` next-steps hint
+
+---
+
+## Core scripts (run locally)
+
 ### start_session.sh
-- Uploads `server_scripts/` to the VM and executes `setup_paper.sh`
-- Writes a local `sessions/<id>.session` with remote connection info and profile mapping
-- Refuses to start if the profile is already in another session
+- Takes `--id`, `--ip`, `--profile`, `--game` (default: minecraft)
+- Uploads `games/<game>/` to the host at `/opt/bgc/games/<game>/`
+- Runs `games/<game>/setup_server.sh` on the host via SSH (sudo)
+- Writes `sessions/<id>.session` with connection info, profile, and GAME
 
-### mc_sync_up.sh --session-id <id>
-- Stops minecraft service (if running)
-- Rsyncs:
-  - worlds -> `/srv/minecraft/worlds/{world,world_nether,world_the_end}`
-  - plugins -> `/opt/minecraft/server/plugins`
-  - config files -> `/opt/minecraft/server/`
-- Writes `.active_profile` marker on remote
-- Fixes ownership so user `minecraft` owns server dir and world dir
-- Starts minecraft service
+### cleanup_session.sh
+- Verifies the host is unreachable (refuses to delete if reachable)
+- Removes the local `sessions/<id>.session` file
 
-### mc_sync_down_and_backup.sh --session-id <id>
-- Stops minecraft service
-- Rsyncs worlds/plugins/configs from remote back into the local profile
-- Creates a timestamped tar.gz backup in `~/minecraft-bloom-server/backups`
-- Leaves service stopped (VM can be destroyed)
+---
 
-### mc_sync_config_restart.sh --session-id <id>
-- Stops minecraft service
-- Rsyncs only config + plugins (does NOT touch worlds)
-- Fixes ownership of server dir
-- Starts minecraft service
+## Top-level sync dispatchers (run locally)
 
-### cleanup_session.sh --session-id <id>
-- Verifies the host is unreachable
-- Removes the local session file
+Each dispatcher:
+1. Loads the session (which sources `games/$GAME/game.conf`)
+2. Builds SSH/rsync options
+3. Sources `games/$GAME/sync_{up,down,config}.sh`
+4. Calls the corresponding `game_sync_*()` function
 
-### mc_profiles_list.sh
-- Lists local profiles with last modified time, size, server.properties present, and plugin jar count
+### bgc_sync_up.sh --session-id <id>
+Calls `game_sync_up()` from the game's `sync_up.sh`.
+
+### bgc_sync_down_and_backup.sh --session-id <id>
+Calls `game_sync_down()` from the game's `sync_down.sh`.
+
+### bgc_sync_config_restart.sh --session-id <id>
+Calls `game_sync_config()` from the game's `sync_config.sh`.
+
+### bgc_profiles_list.sh [game]
+Lists all local profiles under `$BGC_PROFILES_BASE` (default: `~/bloom-game-control/profiles`),
+grouped by game. Pass a game name as an optional argument to filter.
+
+---
+
+## Game interface: games/<game>/
+
+Each game directory must contain:
+
+| File | Purpose |
+|---|---|
+| `game.conf` | Sets `CONFIG_FILES`, default remote paths and service name |
+| `setup_server.sh` | Installs the game server + systemd unit on the host |
+| `sync_up.sh` | Defines `game_sync_up()` |
+| `sync_down.sh` | Defines `game_sync_down()` |
+| `sync_config.sh` | Defines `game_sync_config()` |
+
+Optional: `templates/` for starter config files.
+
+### Currently implemented: games/minecraft/
+- `game.conf`: CONFIG_FILES list, `/opt/minecraft/server`, `/srv/minecraft/worlds`, `minecraft.service`
+- `setup_server.sh`: Installs Java 21, downloads Paper via PaperMC API, creates `minecraft` system user,
+  sets up directory layout with symlinks, creates `minecraft.service` systemd unit
+- `sync_up.sh` → `game_sync_up()`: stops service, rsyncs worlds/plugins/configs up, fixes ownership, starts service
+- `sync_down.sh` → `game_sync_down()`: stops service, rsyncs everything down, creates `<profile>-<ts>.tar.gz` backup
+- `sync_config.sh` → `game_sync_config()`: stops service, rsyncs only config+plugins, fixes ownership, starts service
+
+---
+
+## Shared library: lib.sh
+Sourced by all scripts. Provides:
+- `load_session()`: loads session file, sets GAME (default: minecraft), sources `games/$GAME/game.conf`
+- `build_ssh_opts()`: builds `SSH_OPTS` and `RSYNC_SSH` arrays
+- `session_file_for_id()`, `session_get_field()`: session file helpers
+- `die()`, `log()`, `need_cmd()`, `require_var()`: utility helpers
+

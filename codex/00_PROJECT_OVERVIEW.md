@@ -1,17 +1,19 @@
 # Agent Entry
 
-This repo contains scripts and reference configs for running a disposable Paper
-Minecraft server on a remote VM, while keeping all state under
-`~/minecraft-bloom-server` on the local machine.
+This repo contains scripts and reference configs for running a disposable game
+server on a remote host, while keeping all state under `~/bloom-game-control`
+on the local machine.
 
 ## Quick intent
-- Push a local profile to a fresh VM, run a session, then pull everything back.
-- Avoid persistent remote state; treat the VM as disposable.
+- Push a local profile to a fresh host, run a session, then pull everything back.
+- Avoid persistent remote state; treat the host as disposable.
+- Support multiple games and multiple providers (cloud VM or LAN machine).
 
 ## High-signal constraints
 - Local profiles are authoritative; remote state is temporary.
-- One active profile at a time.
-- Worlds live separately from config/plugins on the VM.
+- One active profile at a time per host.
+- Game logic is isolated under `games/<game>/`; adding a game means adding a directory.
+- Providers are interchangeable; both output an IP to pass to `start_session.sh`.
 
 ## Sensitive data
 Do not commit or copy out of this repo:
@@ -20,16 +22,19 @@ Do not commit or copy out of this repo:
 - Any private keys, IPs, or tokens.
 
 ## Key paths (local)
-- Profiles: `~/minecraft-bloom-server/profiles/<profile>/`
-- Backups: `~/minecraft-bloom-server/backups/`
-- Sessions: `~/minecraft-bloom-server/sessions/<id>.session` (local-only)
+- Profiles: `~/bloom-game-control/profiles/<game>/<profile>/`
+- Backups: `~/bloom-game-control/backups/<game>/`
+- Sessions: `~/bloom-game-control/sessions/<id>.session` (local-only)
 
 ## Key scripts
-- `start_session.sh`: Uploads and runs the VM bootstrap, creates a session file.
-- `server_scripts/setup_paper.sh`: Installs Paper and systemd service on the VM.
-- `mc_sync_up.sh --session-id <id>`: Push profile and start server.
-- `mc_sync_config_restart.sh --session-id <id>`: Update config/plugins only.
-- `mc_sync_down_and_backup.sh --session-id <id>`: Pull data and create backup.
+- `providers/upcloud/create.sh`: Provision a cloud VM on UpCloud.
+- `providers/local/create.sh`: Validate SSH to a LAN host (no VM creation).
+- `start_session.sh`: Upload and run the game setup script on the host, create a session file.
+- `games/<game>/setup_server.sh`: Install the game server and systemd unit on the host.
+- `bgc_sync_up.sh --session-id <id>`: Push profile and start server.
+- `bgc_sync_config_restart.sh --session-id <id>`: Update config/plugins only and restart.
+- `bgc_sync_down_and_backup.sh --session-id <id>`: Pull data and create backup.
+- `cleanup_session.sh --session-id <id>`: Remove local session file once host is gone.
 
 ## Codex map
 - `codex/01_ARCHITECTURE.md`: invariants, data flow, remote layout.

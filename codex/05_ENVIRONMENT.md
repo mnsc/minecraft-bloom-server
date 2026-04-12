@@ -3,13 +3,19 @@
 ## Local machine
 - Pop!_OS (Ubuntu derivative)
 - bash, rsync, ssh installed
-- profiles in `~/minecraft-bloom-server/profiles`
+- profiles in `~/bloom-game-control/profiles/<game>/`
 
-## Remote VM
-- Ubuntu Server 24.04
+## Remote host
+- Ubuntu Server 24.04 (cloud VM or LAN machine)
 - systemd
-- Java 21 installed by setup script
-- Minecraft runs as user `minecraft`
+- Game-specific dependencies installed by `games/<game>/setup_server.sh`
+- For Minecraft: Java 21, game server runs as user `minecraft`
 
-## Ports
+## Ports (Minecraft)
 - Minecraft: 25565/tcp
+
+## Adding more games
+- No core script changes needed.
+- Drop a new `games/<game>/` directory implementing the standard interface.
+- The new game is immediately usable via `--game <game>` in `start_session.sh`.
+
