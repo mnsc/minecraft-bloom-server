@@ -15,6 +15,7 @@ fi
 STEAMCMD_DIR="/home/${USER}/.steamcmd"
 
 echo "==> Installing packages..."
+dpkg --add-architecture i386
 apt-get update -y
 apt-get install -y curl lib32gcc-s1 tar
 
@@ -25,6 +26,9 @@ curl -fsSL "https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.
 chown -R "${USER}:${GROUP}" "$STEAMCMD_DIR"
 
 STEAMCMD="${STEAMCMD_DIR}/steamcmd.sh"
+
+echo "==> Initializing SteamCMD (first run self-update)..."
+sudo -u "$USER" "$STEAMCMD" +quit || true
 
 echo "==> Downloading Satisfactory Dedicated Server via SteamCMD..."
 sudo -u "$USER" "$STEAMCMD" \
