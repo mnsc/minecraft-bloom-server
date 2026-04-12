@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+### === Config ===
+INSTALL_DIR="/home/satisfactory/SatisfactoryDedicatedServer"
+USER="satisfactory"
+GROUP="satisfactory"
+STEAM_APP_ID="1690800"
+
+echo "==> Installing packages..."
+apt-get update -y
+apt-get install -y curl lib32gcc-s1 steamcmd
+
+echo "==> Creating user (if needed)..."
+if ! id -u "$USER" >/dev/null 2>&1; then
+  useradd --system --create-home --shell /bin/bash "$USER"
+fi
+
+echo "==> Downloading Satisfactory Dedicated Server via SteamCMD..."
+sudo -u "$USER" steamcmd \
+  +login anonymous \
+  +force_install_dir "$INSTALL_DIR" \
+  +app_update "$STEAM_APP_ID" validate \
+  +quit
+
+echo "==> Creating save and config directories..."
+SAVES_DIR="${INSTALL_DIR}/FactoryGame/Saved/SaveGames"
+CONFIG_DIR="${INSTALL_DIR}/FactoryGame/Saved/Config/LinuxServer"
+mkdir -p "$SAVES_DIR" "$CONFIG_DIR"
+chown -R "$USER:$GROUP" "${INSTALL_DIR}/FactoryGame"
+
+echo "==> Opening firewall ports (if ufw is active)..."
+if command -v ufw >/dev/null 2>&1 && ufw status | grep -q "Status: active"; then
+  ufw allow 7777/udp
+  ufw allow 15000/udp
+  ufw allow 15777/udp
+fi
+
+echo "==> Creating systemd service..."
+cat > /etc/systemd/system/satisfactory.service <<EOF
+[Unit]
+Description=Satisfactory Dedicated Server
+After=network.target
+
+[Service]
+Type=simple
+User=$USER
+Group=$GROUP
+WorkingDirectory=$INSTALL_DIR
+
+ExecStart=${INSTALL_DIR}/FactoryServer.sh
+Restart=on-failure
+RestartSec=10
+
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable satisfactory.service
+
+echo
+echo "============================================================"
+echo "✅ Satisfactory Dedicated Server installed."
+echo
+echo "Install dir: $INSTALL_DIR"
+echo "Saves:       ${SAVES_DIR}"
+echo "Config:      ${CONFIG_DIR}"
+echo
+echo "Ports (UDP): 7777, 15000, 15777"
+echo "Service:     satisfactory.service (enabled; started by bgc_sync_up.sh)"
+echo "============================================================"
