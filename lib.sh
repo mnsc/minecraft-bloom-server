@@ -51,13 +51,19 @@ load_session() {
     die "Session ID mismatch (expected $id, got $SESSION_ID)"
   fi
 
+  # Default to minecraft for backward compat with sessions written before GAME was added.
+  GAME="${GAME:-minecraft}"
+
+  # Source game-specific defaults (CONFIG_FILES, remote paths, service name, etc.).
+  local game_conf="${LIB_DIR}/games/${GAME}/game.conf"
+  [[ -f "$game_conf" ]] || die "Unknown game '${GAME}': no game.conf found at ${game_conf}"
+  # shellcheck disable=SC1090
+  source "$game_conf"
+
   MCSRV_REMOTE_USER="${MCSRV_REMOTE_USER:-ubuntu}"
   MCSRV_SSH_PORT="${MCSRV_SSH_PORT:-22}"
-  MCSRV_REMOTE_SERVER_DIR="${MCSRV_REMOTE_SERVER_DIR:-/opt/minecraft/server}"
-  MCSRV_REMOTE_WORLD_DIR="${MCSRV_REMOTE_WORLD_DIR:-/srv/minecraft/worlds}"
-  MCSRV_SERVICE_NAME="${MCSRV_SERVICE_NAME:-minecraft.service}"
-  LOCAL_PROFILES_DIR="${LOCAL_PROFILES_DIR:-$HOME/minecraft-bloom-server/profiles}"
-  LOCAL_BACKUP_DIR="${LOCAL_BACKUP_DIR:-$HOME/minecraft-bloom-server/backups}"
+  LOCAL_PROFILES_DIR="${LOCAL_PROFILES_DIR:-$HOME/bloom-game-control/profiles/${GAME}}"
+  LOCAL_BACKUP_DIR="${LOCAL_BACKUP_DIR:-$HOME/bloom-game-control/backups/${GAME}}"
   SESSION_FILE="$session_file"
 }
 
@@ -65,17 +71,3 @@ build_ssh_opts() {
   SSH_OPTS=(-p "$MCSRV_SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=accept-new)
   RSYNC_SSH="ssh ${SSH_OPTS[*]}"
 }
-
-CONFIG_FILES=(
-  "server.properties"
-  "paper-global.yml"
-  "paper-world-defaults.yml"
-  "spigot.yml"
-  "bukkit.yml"
-  "permissions.yml"
-  "ops.json"
-  "whitelist.json"
-  "banned-ips.json"
-  "banned-players.json"
-  "usercache.json"
-)
