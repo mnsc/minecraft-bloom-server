@@ -3,7 +3,6 @@ set -euo pipefail
 
 ### === Config ===
 INSTALL_DIR="/opt/minecraft/server"
-WORLD_DIR="/srv/minecraft/worlds"
 USER="minecraft"
 GROUP="minecraft"
 
@@ -29,8 +28,8 @@ if ! id -u "$USER" >/dev/null 2>&1; then
 fi
 
 echo "==> Creating directories..."
-mkdir -p "$INSTALL_DIR" "$WORLD_DIR"
-chown -R "$USER:$GROUP" "$INSTALL_DIR" "$WORLD_DIR"
+mkdir -p "$INSTALL_DIR"
+chown -R "$USER:$GROUP" "$INSTALL_DIR"
 
 get_all_versions() {
   curl -fsSL -H "User-Agent: $USER_AGENT" \
@@ -95,14 +94,9 @@ eula=true
 EOF
 chown "$USER:$GROUP" "$INSTALL_DIR/eula.txt"
 
-echo "==> Setting up separate world directory via symlinks..."
-mkdir -p "$WORLD_DIR/world" "$WORLD_DIR/world_nether" "$WORLD_DIR/world_the_end"
-chown -R "$USER:$GROUP" "$WORLD_DIR"
-
-ln -sfn "$WORLD_DIR/world"         "$INSTALL_DIR/world"
-ln -sfn "$WORLD_DIR/world_nether"  "$INSTALL_DIR/world_nether"
-ln -sfn "$WORLD_DIR/world_the_end" "$INSTALL_DIR/world_the_end"
-chown -h "$USER:$GROUP" "$INSTALL_DIR/world" "$INSTALL_DIR/world_nether" "$INSTALL_DIR/world_the_end"
+echo "==> Setting up world directories..."
+mkdir -p "$INSTALL_DIR/world" "$INSTALL_DIR/world_nether" "$INSTALL_DIR/world_the_end"
+chown -R "$USER:$GROUP" "$INSTALL_DIR"
 
 echo "==> Creating systemd service..."
 cat > /etc/systemd/system/minecraft.service <<EOF
@@ -137,7 +131,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=full
 ProtectHome=true
-ReadWritePaths=$INSTALL_DIR $WORLD_DIR
+ReadWritePaths=$INSTALL_DIR
 
 [Install]
 WantedBy=multi-user.target
@@ -155,8 +149,7 @@ echo "This script did NOT create server.properties or other configs."
 echo "You manage those from your local profile folder and push with rsync."
 echo
 echo "Remote paths:"
-echo "  Server dir: $INSTALL_DIR"
-echo "  World dir:  $WORLD_DIR (symlinked into server dir as world/, world_nether/, world_the_end/)"
+echo "  Server dir: $INSTALL_DIR (worlds live inside as world/, world_nether/, world_the_end/)"
 echo "Service:"
 echo "  minecraft.service (enabled; will start when you run mc_sync_up.sh)"
 echo "============================================================"

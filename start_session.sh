@@ -10,7 +10,6 @@ Options:
   --user <user>           Remote SSH user (default: ubuntu)
   --port <port>           SSH port (default: 22)
   --server-dir <path>     Remote server dir (game default if omitted)
-  --world-dir <path>      Remote world dir (game default if omitted)
   --service-name <name>   systemd service name (game default if omitted)
   --force                 Overwrite existing session file
   -h, --help              Show this help
@@ -24,7 +23,6 @@ GAME="minecraft"
 MCSRV_REMOTE_USER="ubuntu"
 MCSRV_SSH_PORT="22"
 MCSRV_REMOTE_SERVER_DIR=""
-MCSRV_REMOTE_WORLD_DIR=""
 MCSRV_SERVICE_NAME=""
 FORCE="false"
 
@@ -56,10 +54,6 @@ while [[ $# -gt 0 ]]; do
       ;;
     --server-dir)
       MCSRV_REMOTE_SERVER_DIR="${2:-}"
-      shift 2
-      ;;
-    --world-dir)
-      MCSRV_REMOTE_WORLD_DIR="${2:-}"
       shift 2
       ;;
     --service-name)
@@ -136,7 +130,6 @@ MCSRV_REMOTE_HOST=${HOST}
 MCSRV_REMOTE_USER=${MCSRV_REMOTE_USER}
 MCSRV_SSH_PORT=${MCSRV_SSH_PORT}
 $([ -n "$MCSRV_REMOTE_SERVER_DIR" ] && echo "MCSRV_REMOTE_SERVER_DIR=${MCSRV_REMOTE_SERVER_DIR}")
-$([ -n "$MCSRV_REMOTE_WORLD_DIR"  ] && echo "MCSRV_REMOTE_WORLD_DIR=${MCSRV_REMOTE_WORLD_DIR}")
 $([ -n "$MCSRV_SERVICE_NAME"      ] && echo "MCSRV_SERVICE_NAME=${MCSRV_SERVICE_NAME}")
 EOF
 

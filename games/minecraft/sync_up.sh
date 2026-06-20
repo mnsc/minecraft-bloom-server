@@ -11,7 +11,7 @@ game_sync_up() {
 
   echo "==> Profile: $PROFILE"
   ssh "${SSH_OPTS[@]}" "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}" \
-    "sudo mkdir -p '$MCSRV_REMOTE_SERVER_DIR' '$MCSRV_REMOTE_WORLD_DIR'"
+    "sudo mkdir -p '$MCSRV_REMOTE_SERVER_DIR'"
 
   echo "==> Stopping remote Minecraft service (if running)..."
   ssh "${SSH_OPTS[@]}" "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}" \
@@ -23,15 +23,15 @@ game_sync_up() {
   echo "==> Rsync worlds up..."
   rsync -ah --delete --info=stats2,progress2 -e "$RSYNC_SSH" \
     "$LOCAL_PROFILE_DIR/world/" \
-    "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}:${MCSRV_REMOTE_WORLD_DIR}/world/"
+    "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}:${MCSRV_REMOTE_SERVER_DIR}/world/"
 
   rsync -ah --delete --info=stats2,progress2 -e "$RSYNC_SSH" \
     "$LOCAL_PROFILE_DIR/world_nether/" \
-    "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}:${MCSRV_REMOTE_WORLD_DIR}/world_nether/"
+    "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}:${MCSRV_REMOTE_SERVER_DIR}/world_nether/"
 
   rsync -ah --delete --info=stats2,progress2 -e "$RSYNC_SSH" \
     "$LOCAL_PROFILE_DIR/world_the_end/" \
-    "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}:${MCSRV_REMOTE_WORLD_DIR}/world_the_end/"
+    "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}:${MCSRV_REMOTE_SERVER_DIR}/world_the_end/"
 
   echo "==> Rsync plugins up..."
   rsync -ah --delete --info=stats2,progress2 -e "$RSYNC_SSH" \
@@ -54,7 +54,7 @@ game_sync_up() {
 
   echo "==> Fix ownership for service user..."
   ssh "${SSH_OPTS[@]}" "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}" \
-    "sudo chown -R minecraft:minecraft '$MCSRV_REMOTE_SERVER_DIR' '$MCSRV_REMOTE_WORLD_DIR' \
+    "sudo chown -R minecraft:minecraft '$MCSRV_REMOTE_SERVER_DIR' \
      '$MCSRV_REMOTE_SERVER_DIR/plugins' 2>/dev/null || true"
 
   echo "==> Starting remote Minecraft service..."

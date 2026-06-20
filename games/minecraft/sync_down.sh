@@ -26,15 +26,15 @@ game_sync_down() {
 
   echo "==> Rsync worlds down..."
   rsync -ah --delete --info=stats2,progress2 -e "$RSYNC_SSH" \
-    "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}:${MCSRV_REMOTE_WORLD_DIR}/world/" \
+    "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}:${MCSRV_REMOTE_SERVER_DIR}/world/" \
     "$LOCAL_PROFILE_DIR/world/"
 
   rsync -ah --delete --info=stats2,progress2 -e "$RSYNC_SSH" \
-    "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}:${MCSRV_REMOTE_WORLD_DIR}/world_nether/" \
+    "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}:${MCSRV_REMOTE_SERVER_DIR}/world_nether/" \
     "$LOCAL_PROFILE_DIR/world_nether/"
 
   rsync -ah --delete --info=stats2,progress2 -e "$RSYNC_SSH" \
-    "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}:${MCSRV_REMOTE_WORLD_DIR}/world_the_end/" \
+    "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}:${MCSRV_REMOTE_SERVER_DIR}/world_the_end/" \
     "$LOCAL_PROFILE_DIR/world_the_end/"
 
   echo "==> Rsync plugins down..."
