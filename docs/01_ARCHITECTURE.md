@@ -62,16 +62,11 @@ Each game lives in `games/<game>/`:
 
 ## Minecraft-specific remote layout
 ```
-/opt/minecraft/server/          # Config, plugins, jar (MCSRV_REMOTE_SERVER_DIR)
+/opt/minecraft/server/          # All server files, config, plugins, and world data (MCSRV_REMOTE_SERVER_DIR)
   paper.jar
   eula.txt
   server.properties
   plugins/
-  world  -> /srv/minecraft/worlds/world          # symlink
-  world_nether -> /srv/minecraft/worlds/world_nether
-  world_the_end -> /srv/minecraft/worlds/world_the_end
-
-/srv/minecraft/worlds/          # Actual world data (MCSRV_REMOTE_WORLD_DIR)
   world/
   world_nether/
   world_the_end/

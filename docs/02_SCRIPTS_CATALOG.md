@@ -71,9 +71,9 @@ Each game directory must contain:
 Optional: `templates/` for starter config files.
 
 ### Currently implemented: games/minecraft/
-- `game.conf`: CONFIG_FILES list, `/opt/minecraft/server`, `/srv/minecraft/worlds`, `minecraft.service`
+- `game.conf`: CONFIG_FILES list, `/opt/minecraft/server`, `minecraft.service`
 - `setup_server.sh`: Installs Java 21, downloads Paper via PaperMC API, creates `minecraft` system user,
-  sets up directory layout with symlinks, creates `minecraft.service` systemd unit
+  sets up directory layout, creates `minecraft.service` systemd unit
 - `sync_up.sh` → `game_sync_up()`: stops service, rsyncs worlds/plugins/configs up, fixes ownership, starts service
 - `sync_down.sh` → `game_sync_down()`: stops service, rsyncs everything down, creates `<profile>-<ts>.tar.gz` backup
 - `sync_config.sh` → `game_sync_config()`: stops service, rsyncs only config+plugins, fixes ownership, starts service

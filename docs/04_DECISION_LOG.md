@@ -10,10 +10,10 @@
 - easy start/stop
 - fits ephemeral VM model
 
-## Why separate world dir? (Minecraft)
-- keeps world data isolated from other server artifacts
-- makes "config-only updates" safe and fast
-- reduces accidental deletion risk
+## Why world data lives directly in the server dir? (Minecraft)
+- simpler: no symlinks, no separate path to manage
+- one server = one session = one world; no need to swap worlds at runtime
+- rsync targets `$MCSRV_REMOTE_SERVER_DIR/world*` directly, matching the local profile layout
 
 ## Why no server.properties on VM setup?
 - profiles are authoritative
@@ -46,6 +46,17 @@
   without re-parsing or re-loading. Simpler than passing env via export.
 - Consequences: Game scripts must not set -e at the top level (the dispatcher
   sets it); they define functions only.
+
+## 2026-06-20
+- Decision: Remove separate world dir and symlinks for Minecraft; store world data directly in the server dir.
+- Status: accepted
+- Rationale: One server = one session = one world. The separation added complexity
+  (symlinks, a second path variable `MCSRV_REMOTE_WORLD_DIR`, a second remote dir) with no
+  practical benefit. PaperMC also fails to start when `./world` is a symlink on some
+  copy-on-write filesystems.
+- Consequences: `MCSRV_REMOTE_WORLD_DIR` removed from `game.conf` and all sync scripts.
+  World dirs (`world/`, `world_nether/`, `world_the_end/`) live directly under
+  `MCSRV_REMOTE_SERVER_DIR`. `--world-dir` flag removed from `start_session.sh`.
 
 # Decision Log
 
