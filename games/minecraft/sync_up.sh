@@ -17,21 +17,12 @@ game_sync_up() {
   ssh "${SSH_OPTS[@]}" "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}" \
     "sudo systemctl stop '$MCSRV_SERVICE_NAME' || true"
 
-  mkdir -p "$LOCAL_PROFILE_DIR/world" "$LOCAL_PROFILE_DIR/world_nether" \
-           "$LOCAL_PROFILE_DIR/world_the_end" "$LOCAL_PROFILE_DIR/plugins"
+  mkdir -p "$LOCAL_PROFILE_DIR/world" "$LOCAL_PROFILE_DIR/plugins"
 
-  echo "==> Rsync worlds up..."
+  echo "==> Rsync world up..."
   rsync -ah --delete --info=stats2,progress2 -e "$RSYNC_SSH" \
     "$LOCAL_PROFILE_DIR/world/" \
     "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}:${MCSRV_REMOTE_SERVER_DIR}/world/"
-
-  rsync -ah --delete --info=stats2,progress2 -e "$RSYNC_SSH" \
-    "$LOCAL_PROFILE_DIR/world_nether/" \
-    "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}:${MCSRV_REMOTE_SERVER_DIR}/world_nether/"
-
-  rsync -ah --delete --info=stats2,progress2 -e "$RSYNC_SSH" \
-    "$LOCAL_PROFILE_DIR/world_the_end/" \
-    "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}:${MCSRV_REMOTE_SERVER_DIR}/world_the_end/"
 
   echo "==> Rsync plugins up..."
   rsync -ah --delete --info=stats2,progress2 -e "$RSYNC_SSH" \

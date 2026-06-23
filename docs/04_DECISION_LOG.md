@@ -47,6 +47,15 @@
 - Consequences: Game scripts must not set -e at the top level (the dispatcher
   sets it); they define functions only.
 
+## 2026-06-23
+- Decision: Drop `world_nether/` and `world_the_end/` as separate sync targets.
+- Status: accepted
+- Rationale: Paper stores all dimensions under a single `world/` directory
+  (`world/dimensions/minecraft/the_nether/`, etc.). The separate directories
+  never exist on disk, causing rsync to fail on every sync-down.
+- Consequences: Only `world/` is rsynced. Local profiles and backups no longer
+  include `world_nether/` or `world_the_end/`. `setup_server.sh` only pre-creates `world/`.
+
 ## 2026-06-20
 - Decision: Remove separate world dir and symlinks for Minecraft; store world data directly in the server dir.
 - Status: accepted

@@ -20,7 +20,7 @@ USER_AGENT="${USER_AGENT:-mc-ephemeral-server/1.0 (mailto:you@example.com)}"
 
 echo "==> Installing packages..."
 apt-get update -y
-apt-get install -y curl jq openjdk-21-jre-headless ca-certificates
+apt-get install -y curl jq openjdk-25-jre-headless ca-certificates
 
 echo "==> Creating user (if needed)..."
 if ! id -u "$USER" >/dev/null 2>&1; then
@@ -95,7 +95,7 @@ EOF
 chown "$USER:$GROUP" "$INSTALL_DIR/eula.txt"
 
 echo "==> Setting up world directories..."
-mkdir -p "$INSTALL_DIR/world" "$INSTALL_DIR/world_nether" "$INSTALL_DIR/world_the_end"
+mkdir -p "$INSTALL_DIR/world"
 chown -R "$USER:$GROUP" "$INSTALL_DIR"
 
 echo "==> Creating systemd service..."

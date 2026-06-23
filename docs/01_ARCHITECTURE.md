@@ -17,16 +17,9 @@ Default base: `~/bloom-game-control/`
 
 Example (Minecraft):
 `~/bloom-game-control/profiles/minecraft/creative/`
-- `world/`
-- `world_nether/`
-- `world_the_end/`
+- `world/` (contains all dimensions — Paper single-world layout)
 - `plugins/`
 - `server.properties`
-- `paper-global.yml` (optional; generated after first run)
-- `paper-world-defaults.yml` (optional)
-- `spigot.yml` (optional)
-- `bukkit.yml` (optional)
-- `ops.json`, `whitelist.json`, etc.
 
 ## Providers
 - `providers/upcloud/create.sh`: provisions a cloud VM, prints IP + UUID.
@@ -67,10 +60,16 @@ Each game lives in `games/<game>/`:
   eula.txt
   server.properties
   plugins/
-  world/
-  world_nether/
-  world_the_end/
+  world/                        # All dimensions stored here (Paper single-world layout)
+    dimensions/minecraft/overworld/
+    dimensions/minecraft/the_nether/
+    dimensions/minecraft/the_end/
+    players/
+    ...
 ```
+
+Note: Paper (1.20+) stores all dimensions under a single `world/` directory.
+There are no separate `world_nether/` or `world_the_end/` directories.
 
 ## Known footgun: ownership after rsync
 If configs are rsynced as a login user into `/opt/minecraft/server`, Paper (running

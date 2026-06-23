@@ -6,8 +6,7 @@ game_sync_down() {
   local LOCAL_PROFILE_DIR="${LOCAL_PROFILES_DIR}/${PROFILE}"
 
   mkdir -p "$LOCAL_PROFILE_DIR" "$LOCAL_BACKUP_DIR"
-  mkdir -p "$LOCAL_PROFILE_DIR/world" "$LOCAL_PROFILE_DIR/world_nether" \
-           "$LOCAL_PROFILE_DIR/world_the_end" "$LOCAL_PROFILE_DIR/plugins"
+  mkdir -p "$LOCAL_PROFILE_DIR/world" "$LOCAL_PROFILE_DIR/plugins"
 
   local TS
   TS="$(date +%F_%H%M%S)"
@@ -24,18 +23,10 @@ game_sync_down() {
     echo "WARNING: Remote .active_profile is '$REMOTE_ACTIVE' but you're downloading into '$PROFILE'. Continuing."
   fi
 
-  echo "==> Rsync worlds down..."
+  echo "==> Rsync world down..."
   rsync -ah --delete --info=stats2,progress2 -e "$RSYNC_SSH" \
     "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}:${MCSRV_REMOTE_SERVER_DIR}/world/" \
     "$LOCAL_PROFILE_DIR/world/"
-
-  rsync -ah --delete --info=stats2,progress2 -e "$RSYNC_SSH" \
-    "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}:${MCSRV_REMOTE_SERVER_DIR}/world_nether/" \
-    "$LOCAL_PROFILE_DIR/world_nether/"
-
-  rsync -ah --delete --info=stats2,progress2 -e "$RSYNC_SSH" \
-    "${MCSRV_REMOTE_USER}@${MCSRV_REMOTE_HOST}:${MCSRV_REMOTE_SERVER_DIR}/world_the_end/" \
-    "$LOCAL_PROFILE_DIR/world_the_end/"
 
   echo "==> Rsync plugins down..."
   rsync -ah --delete --info=stats2,progress2 -e "$RSYNC_SSH" \
@@ -57,7 +48,7 @@ game_sync_down() {
 
   tar -C "$LOCAL_PROFILE_DIR" -czf "$BACKUP_FILE" \
     .active_profile \
-    world world_nether world_the_end plugins \
+    world plugins \
     $(for f in "${CONFIG_FILES[@]}"; do [[ -f "$LOCAL_PROFILE_DIR/$f" ]] && printf "%q " "$f"; done)
 
   rm -f "$LOCAL_PROFILE_DIR/.active_profile"
